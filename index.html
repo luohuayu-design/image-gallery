@@ -129,6 +129,42 @@
     text-align:center;padding:24px;font-size:12px;color:var(--muted);
     border-top:1px solid var(--line);
   }
+  /* 密码门 */
+  body.locked header,body.locked main,body.locked footer{display:none}
+  .gate{
+    position:fixed;inset:0;z-index:100;
+    background:var(--bg);
+    display:none;align-items:center;justify-content:center;
+    padding:24px;
+  }
+  body.locked .gate{display:flex}
+  .gate-box{
+    width:100%;max-width:340px;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:12px;padding:32px 28px;
+    box-shadow:0 4px 24px rgba(0,0,0,.05);
+  }
+  .gate-box h2{font-size:18px;font-weight:650;letter-spacing:-.01em;margin-bottom:6px}
+  .gate-box p{font-size:13px;color:var(--muted);margin-bottom:20px}
+  .gate-box input{
+    width:100%;height:42px;padding:0 12px;
+    border:1px solid var(--line);border-radius:8px;
+    font-size:15px;color:var(--ink);background:var(--bg);
+    outline:none;transition:.15s;
+  }
+  .gate-box input:focus{border-color:var(--ink);background:#fff}
+  .gate-box button{
+    width:100%;height:42px;margin-top:12px;
+    border:none;border-radius:8px;cursor:pointer;
+    background:var(--accent);color:#fff;
+    font-size:14px;font-weight:600;letter-spacing:.02em;
+    transition:.15s;
+  }
+  .gate-box button:hover{opacity:.88}
+  .gate-err{
+    min-height:18px;margin-top:10px;
+    font-size:12px;color:#c0392b;
+  }
   @media(max-width:640px){
     .bar{padding:12px 16px;flex-wrap:wrap}
     main{padding:28px 16px 60px}
@@ -140,7 +176,16 @@
   }
 </style>
 </head>
-<body>
+<body class="locked">
+<div class="gate" id="gate">
+  <form class="gate-box" id="gate-form" autocomplete="off">
+    <h2>图片展示</h2>
+    <p>请输入密码后查看内容</p>
+    <input id="gate-input" type="password" inputmode="numeric" placeholder="密码" autocomplete="off" autofocus>
+    <button type="submit">进入</button>
+    <div class="gate-err" id="gate-err" role="alert"></div>
+  </form>
+</div>
 <header>
   <div class="bar">
     <div class="brand"><strong>图片展示</strong><span>01 — 09</span></div>
@@ -184,6 +229,35 @@
     { order: 8, file: "images/8.jpg" },
     { order: 9, file: "images/9.jpg" }
   ];
+  // 密码门：密码 123456，解锁状态存 sessionStorage（新开标签页/新会话需重新输入）
+  const PASSWORD = "123456";
+  const UNLOCK_KEY = "gallery_unlocked";
+  const gate = document.getElementById("gate");
+  const gateForm = document.getElementById("gate-form");
+  const gateInput = document.getElementById("gate-input");
+  const gateErr = document.getElementById("gate-err");
+  let initialized = false;
+
+  function unlock() {
+    document.body.classList.remove("locked");
+    gate.style.display = "none";
+    if (!initialized) { initialized = true; init(); }
+  }
+
+  gateForm.addEventListener("submit", e => {
+    e.preventDefault();
+    if (gateInput.value === PASSWORD) {
+      sessionStorage.setItem(UNLOCK_KEY, "1");
+      gateErr.textContent = "";
+      unlock();
+    } else {
+      gateErr.textContent = "密码错误，请重试";
+      gateInput.value = "";
+      gateInput.focus();
+    }
+  });
+
+  function init() {
   const pad = n => String(n).padStart(2, "0");
   const gallery = document.getElementById("gallery");
   const nav = document.getElementById("nav");
@@ -256,6 +330,13 @@
     });
   }, { rootMargin: "-30% 0px -60% 0px" });
   [...gallery.children].forEach((f, i) => { f.dataset.i = i; observer.observe(f); });
+  }
+
+  if (sessionStorage.getItem(UNLOCK_KEY) === "1") {
+    unlock();
+  } else {
+    gateInput.focus();
+  }
 </script>
 </body>
 </html>
