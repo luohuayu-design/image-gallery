@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图片展示 · 9 张</title>
+<style>
+  :root{
+    --bg:#f6f6f4;
+    --surface:#ffffff;
+    --ink:#1c1c1a;
+    --muted:#77776f;
+    --line:#e4e4de;
+    --accent:#1c1c1a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(246,246,244,.92);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .bar{
+    max-width:1080px;margin:0 auto;
+    padding:14px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+  .brand strong{font-size:15px;letter-spacing:.02em;font-weight:650}
+  .brand span{font-size:12px;color:var(--muted)}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav a{
+    width:28px;height:28px;display:grid;place-items:center;
+    border-radius:6px;text-decoration:none;
+    font-size:12px;font-variant-numeric:tabular-nums;
+    color:var(--muted);border:1px solid transparent;
+    transition:.15s ease;
+  }
+  nav a:hover{background:var(--surface);color:var(--ink);border-color:var(--line)}
+  nav a.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  main{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+  .intro{margin-bottom:32px}
+  .intro h1{font-size:28px;font-weight:650;letter-spacing:-.02em;margin-bottom:8px}
+  .intro p{font-size:13px;color:var(--muted)}
+  .gallery{display:flex;flex-direction:column;gap:36px}
+  figure{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 1px 2px rgba(0,0,0,.03);
+  }
+  figcaption{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 18px;border-bottom:1px solid var(--line);
+    font-size:12px;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .idx{
+    display:inline-flex;align-items:center;gap:8px;
+    color:var(--ink);font-weight:600;
+  }
+  .idx i{
+    font-style:normal;font-size:11px;
+    background:var(--accent);color:#fff;
+    padding:2px 7px;border-radius:4px;letter-spacing:.04em;
+  }
+  .frame{
+    display:block;cursor:zoom-in;background:#efefe9;
+    padding:18px;text-align:center;
+  }
+  .frame img{
+    display:block;max-width:100%;height:auto;margin:0 auto;
+    border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.06);
+  }
+  .lightbox{
+    position:fixed;inset:0;z-index:50;display:none;
+    background:rgba(16,16,15,.94);
+    flex-direction:column;
+  }
+  .lightbox.open{display:flex}
+  .lb-top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px;color:#e8e8e2;font-size:13px;
+    font-variant-numeric:tabular-nums;
+  }
+  .lb-top button{
+    background:transparent;border:1px solid rgba(255,255,255,.25);
+    color:#e8e8e2;border-radius:6px;padding:6px 12px;
+    cursor:pointer;font-size:13px;
+  }
+  .lb-stage{
+    flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+    padding:0 64px;position:relative;
+  }
+  .lb-stage img{
+    max-width:100%;max-height:100%;object-fit:contain;
+    border-radius:4px;box-shadow:0 12px 60px rgba(0,0,0,.5);
+  }
+  .lb-arrow{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:44px;height:44px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.08);color:#fff;
+    font-size:22px;line-height:1;cursor:pointer;
+  }
+  .lb-arrow:hover{background:rgba(255,255,255,.18)}
+  .lb-prev{left:12px}
+  .lb-next{right:12px}
+  .lb-thumbs{
+    display:flex;justify-content:center;gap:8px;
+    padding:14px 20px 20px;overflow-x:auto;
+  }
+  .lb-thumbs button{
+    width:44px;height:34px;padding:2px;
+    border:2px solid transparent;border-radius:4px;
+    background:transparent;cursor:pointer;opacity:.55;
+  }
+  .lb-thumbs button.active{border-color:#fff;opacity:1}
+  .lb-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:2px}
+  footer{
+    text-align:center;padding:24px;font-size:12px;color:var(--muted);
+    border-top:1px solid var(--line);
+  }
+  @media(max-width:640px){
+    .bar{padding:12px 16px;flex-wrap:wrap}
+    main{padding:28px 16px 60px}
+    .intro h1{font-size:22px}
+    .frame{padding:10px}
+    .lb-stage{padding:0 12px}
+    .lb-arrow{width:36px;height:36px;font-size:18px}
+    .lb-prev{left:4px}.lb-next{right:4px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><strong>图片展示</strong><span>01 — 09</span></div>
+    <nav id="nav" aria-label="图片编号导航"></nav>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>图片展示</h1>
+    <p>共 9 张 · 按编号顺序排列 · 点击图片可放大查看</p>
+  </div>
+  <div class="gallery" id="gallery"></div>
+</main>
+
+<footer>共 9 张图片 · 静态页面</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+  <div class="lb-top">
+    <span id="lb-label"></span>
+    <button type="button" id="lb-close">关闭 (Esc)</button>
+  </div>
+  <div class="lb-stage">
+    <button type="button" class="lb-arrow lb-prev" id="lb-prev" aria-label="上一张">&#8249;</button>
+    <img id="lb-img" src="" alt="">
+    <button type="button" class="lb-arrow lb-next" id="lb-next" aria-label="下一张">&#8250;</button>
+  </div>
+  <div class="lb-thumbs" id="lb-thumbs"></div>
+</div>
+
+<script>
+  // 按 @image#1 ~ @image#9 的编号顺序
+  const items = [
+    { order: 1, file: "images/3.jpg" },
+    { order: 2, file: "images/2.jpg" },
+    { order: 3, file: "images/1.jpg" },
+    { order: 4, file: "images/9.jpg" },
+    { order: 5, file: "images/8.jpg" },
+    { order: 6, file: "images/7.jpg" },
+    { order: 7, file: "images/6.jpg" },
+    { order: 8, file: "images/5.jpg" },
+    { order: 9, file: "images/4.jpg" }
+  ];
+  const pad = n => String(n).padStart(2, "0");
+  const gallery = document.getElementById("gallery");
+  const nav = document.getElementById("nav");
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lb-img");
+  const lbLabel = document.getElementById("lb-label");
+  const lbThumbs = document.getElementById("lb-thumbs");
+  let current = 0;
+
+  items.forEach((it, i) => {
+    const fig = document.createElement("figure");
+    fig.id = "p" + (i + 1);
+    fig.innerHTML =
+      '<figcaption><span class="idx"><i>' + pad(it.order) + '</i>图片 ' + it.order + '</span><span>' + it.file.split("/").pop() + '</span></figcaption>' +
+      '<a class="frame" href="' + it.file + '" data-i="' + i + '"><img src="' + it.file + '" alt="图片 ' + it.order + '" loading="' + (i < 2 ? "eager" : "lazy") + '"></a>';
+    gallery.appendChild(fig);
+
+    const a = document.createElement("a");
+    a.href = "#p" + (i + 1);
+    a.textContent = pad(it.order);
+    a.dataset.i = i;
+    nav.appendChild(a);
+
+    const t = document.createElement("button");
+    t.type = "button";
+    t.innerHTML = '<img src="' + it.file + '" alt="">';
+    t.title = pad(it.order);
+    t.addEventListener("click", () => show(i));
+    lbThumbs.appendChild(t);
+  });
+
+  gallery.addEventListener("click", e => {
+    const link = e.target.closest(".frame");
+    if (!link) return;
+    e.preventDefault();
+    show(Number(link.dataset.i));
+  });
+
+  function show(i) {
+    current = (i + items.length) % items.length;
+    const it = items[current];
+    lbImg.src = it.file;
+    lbImg.alt = "图片 " + it.order;
+    lbLabel.textContent = pad(it.order) + " / " + pad(items.length) + "  ·  " + it.file.split("/").pop();
+    [...lbThumbs.children].forEach((b, k) => b.classList.toggle("active", k === current));
+    lb.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function close() {
+    lb.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+  document.getElementById("lb-close").addEventListener("click", close);
+  document.getElementById("lb-prev").addEventListener("click", () => show(current - 1));
+  document.getElementById("lb-next").addEventListener("click", () => show(current + 1));
+  lb.addEventListener("click", e => { if (e.target === lb || e.target.classList.contains("lb-stage")) close(); });
+  document.addEventListener("keydown", e => {
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowLeft") show(current - 1);
+    if (e.key === "ArrowRight") show(current + 1);
+  });
+
+  const links = [...nav.children];
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        links.forEach(l => l.classList.toggle("active", l.dataset.i === en.target.dataset.i));
+      }
+    });
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  [...gallery.children].forEach((f, i) => { f.dataset.i = i; observer.observe(f); });
+</script>
+</body>
+</html>
